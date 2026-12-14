@@ -7,7 +7,7 @@ technologies, and answers questions about the implementation with references to 
 exact files and lines. It then turns the codebase into interview preparation: a
 project report, repository-specific questions and a mock interview with feedback.
 
-![RepInspect: analyze a repository, ask about it, practise the interview](frontend/public/how-it-works.gif)
+![RepInspect: analyze a repository, ask about it, practise the interview](docs/screenshots/how-it-works.gif)
 
 > Status: early development. User accounts, GitHub and ZIP import, static code
 > analysis, AI explanations, chat and a personal library are in place: save a public
@@ -21,13 +21,13 @@ project report, repository-specific questions and a mock interview with feedback
 
 ## Screenshots
 
-A cited chat answer, the library with practice progress, and the light theme.
+A cited chat answer, the library, and reading a file in the light theme.
 
 ![A chat answer that quotes the exact lines of code it relies on](docs/screenshots/chat-answer.png)
 
-![The library: each repository shows its languages, size and how many practice questions are done](docs/screenshots/library.png)
+![The library: each repository shows its languages, size and practice progress](docs/screenshots/library.png)
 
-![The repository overview in the light theme](docs/screenshots/light-theme.png)
+![The file viewer in the light theme, with a cited line highlighted](docs/screenshots/light-theme.png)
 
 ## Tech stack
 

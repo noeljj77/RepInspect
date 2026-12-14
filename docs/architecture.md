@@ -91,9 +91,8 @@ caching, loading and error states, and polling for long-running jobs.
 The accent colour (amber, `--color-mark`) means "taken from the repository": highlighted
 lines, citations and the primary action. Periwinkle (`--color-hint`) marks AI suggestions
 that are not backed by the code. Keeping that split consistent lets users tell verified
-findings from generated advice at a glance. The same idea marks the interface itself: the
-active sidebar item, a hovered library row and a highlighted line of code all get an amber bar
-in the margin.
+findings from generated advice at a glance. Navigation and
+selection stay neutral, so amber always means one of those two things.
 
 ### Themes
 
@@ -108,6 +107,10 @@ separate file, because the production content security policy allows no inline s
 
 Every page inside the app shell, and each repository tab, is a lazy chunk (`lazyElement` in
 `components/ui/lazyRoute.tsx`), so the first load only downloads the landing page and the shell.
+The rest is fetched while the browser is idle (`pages/loaders.ts`), so opening a tab never waits
+for code. If a page cannot be downloaded, for example after an update, `ErrorPage` offers a reload.
+Long files stay fast because rows are memoised and off-screen ones are skipped
+(`content-visibility`).
 Interview notes and mock interview reports can be exported from the page: Markdown is built in
 the browser (`lib/exportReport.ts`), and "Save as PDF" opens the print dialog with a print
 stylesheet that shows only the report (`data-print-area`) in the light colours.
@@ -150,7 +153,8 @@ out clears the whole query cache so one account's data is never shown to the nex
 POST /api/repositories {url}
   → parse_github_url         strict owner/repo extraction; the user's URL is never requested
   → saved_repositories       one row per user + source (unique constraint prevents duplicates)
-  → repository_analyses      new version, status "queued"; job handed to the thread pool
+  → repository_analyses      new version, status "queued"; job handed to the import thread pool
+                             (AI jobs have their own pool, so an import never delays an answer)
         ↓ background job (services/ingestion/pipeline.py)
   fetching    GET /repos/{o}/{r}              details; private repos refused
               GET /repos/{o}/{r}/commits/{b}  full commit SHA (409 = empty repository)
@@ -389,6 +393,6 @@ Answering (one background job per question):
 
 `docker-compose.prod.yml` runs three containers: Postgres, the backend (Python 3.11 slim with
 the CPU-only PyTorch build; it applies migrations and then starts one uvicorn process) and the
-web server (nginx serving the built app and proxying `/api`). Imported code and the embedding
+web server (nginx serving the built app, proxying `/api` and compressing text responses). Imported code and the embedding
 model are on named volumes. Only nginx is published. CI (`.github/workflows/ci.yml`) runs the
 backend and frontend checks and builds the web image. See [deployment.md](deployment.md).
