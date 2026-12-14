@@ -24,7 +24,6 @@ export default function AddRepositoryForm() {
     <form
       onSubmit={handleSubmit}
       aria-labelledby="add-repository-heading"
-      className="rounded-xl border border-line bg-surface p-4 sm:p-5"
     >
       <h2 id="add-repository-heading" className="sr-only">
         Analyze a repository
@@ -47,16 +46,16 @@ export default function AddRepositoryForm() {
             required
             value={url}
             onChange={(event) => setUrl(event.target.value)}
-            className="h-10 w-full rounded-md border border-line bg-canvas pr-3 pl-9 font-mono text-[14px] placeholder:text-faint hover:border-faint focus:border-mark focus:ring-1 focus:ring-mark focus:outline-none"
+            className="h-11 w-full rounded-md border border-line bg-surface pr-3 pl-9 font-mono text-[14px] placeholder:text-faint hover:border-faint focus:border-mark focus:ring-1 focus:ring-mark focus:outline-none"
           />
         </div>
-        <button type="submit" disabled={add.isPending} className={buttonClass('primary', 'sm:w-32')}>
+        <button type="submit" disabled={add.isPending} className={buttonClass('primary', 'h-11 sm:w-32')}>
           {add.isPending && <Spinner tone="current" />}
           {add.isPending ? 'Adding…' : 'Analyze'}
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted">
-        <span>Not on GitHub, or not public? Upload the project as a ZIP:</span>
+      <div className="mt-2 flex flex-wrap items-center gap-x-1 text-sm text-muted">
+        <span>Not on GitHub, or not public?</span>
         <ZipPicker
           label={upload.isPending ? 'Uploading…' : 'Upload a ZIP'}
           onPick={(file) => upload.mutate(file, { onSuccess: open })}

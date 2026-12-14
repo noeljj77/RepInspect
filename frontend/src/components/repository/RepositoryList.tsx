@@ -49,7 +49,7 @@ function useFilters() {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
-    setParams(next, { replace: true })
+    setParams(next, { replace: true, preventScrollReset: true })
   }
   return {
     query: params.get('q') ?? '',
@@ -58,7 +58,7 @@ function useFilters() {
     sort: (SORTS.find((s) => s.value === params.get('sort'))?.value ?? 'newest') as Sort,
     set,
     // Clearing the filters keeps the chosen order.
-    clear: () => setParams(params.get('sort') ? { sort: params.get('sort')! } : {}, { replace: true }),
+    clear: () => setParams(params.get('sort') ? { sort: params.get('sort')! } : {}, { replace: true, preventScrollReset: true }),
   }
 }
 
@@ -109,7 +109,7 @@ function Row({ repository }: { repository: RepositorySummary }) {
     <li>
       <Link
         to={`/repositories/${repository.id}`}
-        className="group grid gap-x-4 gap-y-1.5 border-l-2 border-transparent py-4 pr-5 pl-[18px] transition-colors hover:border-mark hover:bg-mark/[0.06] sm:grid-cols-[minmax(0,1fr)_auto]"
+        className="group grid gap-x-4 gap-y-1.5 px-5 py-4 transition-colors hover:bg-raised/60 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,1fr)_auto]"
       >
         <div className="min-w-0">
           <p className="flex min-w-0 items-center gap-2">
@@ -126,9 +126,15 @@ function Row({ repository }: { repository: RepositorySummary }) {
           )}
         </div>
         <div className="sm:row-span-2 sm:self-center">
-          {analysis && <StatusBadge status={analysis.status} />}
+          {/* A finished analysis is the normal case, so only the others are pointed out. */}
+          {analysis &&
+            (analysis.status === 'completed' ? (
+              <span className="sr-only">Ready</span>
+            ) : (
+              <StatusBadge status={analysis.status} />
+            ))}
         </div>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11.5px] text-faint">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-faint tabular-nums">
           <Languages repository={repository} />
           {repository.code_lines != null && <span>{formatCount(repository.code_lines)} lines</span>}
           <Practice repository={repository} />

@@ -229,4 +229,18 @@ describe('Interview tab: practice questions', () => {
 
     await waitFor(() => expect(posted(fetchMock, 'DELETE', `${base}/questions/q1`)).toHaveLength(1))
   })
+
+  it('asks before deleting a question that has an answer', async () => {
+    const user = userEvent.setup()
+    const { fetchMock } = open({
+      [`GET ${base}/questions`]: { body: questions([question({ user_answer: 'My answer' })]) },
+      [`DELETE ${base}/questions/q1`]: { status: 204 },
+    })
+
+    await user.click(await screen.findByRole('button', { name: 'Delete question' }))
+    expect(posted(fetchMock, 'DELETE', `${base}/questions/q1`)).toHaveLength(0)
+    await user.click(screen.getByRole('button', { name: 'Delete question and answer' }))
+
+    await waitFor(() => expect(posted(fetchMock, 'DELETE', `${base}/questions/q1`)).toHaveLength(1))
+  })
 })

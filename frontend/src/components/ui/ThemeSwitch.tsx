@@ -26,8 +26,8 @@ export default function ThemeSwitch({ label = true, className }: { label?: boole
         aria-hidden="true"
         className="relative h-[22px] w-10 shrink-0 rounded-full border border-line bg-raised transition-colors group-hover:border-faint"
       >
-        <Sun size={11} className="absolute top-[5px] left-[6px] text-faint" />
-        <Moon size={11} className="absolute top-[5px] right-[6px] text-faint" />
+        <Moon size={11} className="absolute top-[5px] left-[5px] text-muted" />
+        <Sun size={11} className="absolute top-[5px] right-[5px] text-muted" />
         <span
           className={cn(
             'absolute top-[2px] left-[2px] grid size-4 place-items-center rounded-full bg-mark text-mark-ink shadow-sm transition-transform duration-200',

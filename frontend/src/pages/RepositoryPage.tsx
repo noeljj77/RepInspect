@@ -1,5 +1,6 @@
 import { ArrowLeft, CircleAlert, ExternalLink, FileArchive } from 'lucide-react'
-import { Link, NavLink, Outlet, useParams } from 'react-router'
+import { useEffect, useRef } from 'react'
+import { Link, NavLink, Outlet, useLocation, useMatch, useParams } from 'react-router'
 
 import { ApiError } from '../api/client'
 import { isInProgress, type RepositoryDetail } from '../api/repositories'
@@ -10,6 +11,7 @@ import AnalysisProgress from '../components/repository/AnalysisProgress'
 import StatusBadge from '../components/repository/StatusBadge'
 import { ZipPicker } from '../components/library/RepositoryActions'
 import { buttonClass } from '../components/ui/button'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useReloadOnNewVersion, useRepository, useStartAnalysis, useUploadNewVersion } from '../hooks/useRepositories'
 import type { RepositoryContext } from '../hooks/useRepositoryContext'
 import { cn } from '../lib/cn'
@@ -126,6 +128,13 @@ function TabLink({ tab }: { tab: Tab }) {
 /** Two groups: understanding the code, then preparing to talk about it. */
 function Tabs({ repository }: { repository: RepositoryDetail }) {
   const base = `/repositories/${repository.id}`
+  const bar = useRef<HTMLElement>(null)
+  const { pathname } = useLocation()
+  useEffect(() => {
+    // On a phone the bar scrolls sideways: keep the open tab in sight.
+    const active = bar.current?.querySelector<HTMLElement>('[aria-current="page"]')
+    if (bar.current && active) bar.current.scrollLeft = active.offsetLeft - (bar.current.clientWidth - active.offsetWidth) / 2
+  }, [pathname])
   const totals = repository.current_analysis?.code_stats?.totals
   const explore: Tab[] = [
     { to: base, label: 'Overview', end: true },
@@ -141,8 +150,9 @@ function Tabs({ repository }: { repository: RepositoryDetail }) {
 
   return (
     <nav
+      ref={bar}
       aria-label="Repository sections"
-      className="sticky top-0 z-20 mb-6 flex items-center overflow-x-auto overflow-y-hidden bg-canvas/95 shadow-[inset_0_-1px_0_var(--color-line)] backdrop-blur"
+      className="sticky top-0 z-20 mb-6 flex items-center overflow-x-auto overflow-y-hidden bg-canvas shadow-[inset_0_-1px_0_var(--color-line)] [scrollbar-width:none]"
     >
       {explore.map((tab) => (
         <TabLink key={tab.label} tab={tab} />
@@ -155,14 +165,15 @@ function Tabs({ repository }: { repository: RepositoryDetail }) {
   )
 }
 
-function Meta({ repository }: { repository: RepositoryDetail }) {
+function Meta({ repository, compact }: { repository: RepositoryDetail; compact: boolean }) {
   const shown = repository.current_analysis
   const badge = shown ?? repository.latest_analysis
   const githubUrl = shown?.github_metadata?.html_url ?? repository.source_url
   return (
-    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted">
-      {badge && <StatusBadge status={badge.status} />}
-      {repository.source_type === 'zip' ? (
+    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted', !compact && 'mt-3')}>
+      {/* A finished analysis is the normal case, so only the others are pointed out. */}
+      {badge && badge.status !== 'completed' && <StatusBadge status={badge.status} />}
+      {compact ? null : repository.source_type === 'zip' ? (
         <span className="inline-flex items-center gap-1.5">
           <FileArchive size={14} aria-hidden="true" />
           Uploaded as a ZIP file
@@ -188,8 +199,10 @@ function Meta({ repository }: { repository: RepositoryDetail }) {
 
 export default function RepositoryPage() {
   const { repositoryId = '' } = useParams()
+  const onOverview = useMatch('/repositories/:repositoryId') !== null
   const { data: repository, isPending, error } = useRepository(repositoryId)
   useReloadOnNewVersion(repository)
+  usePageTitle(repository?.name)
 
   const back = (
     <Link to="/dashboard" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink">
@@ -237,25 +250,28 @@ export default function RepositoryPage() {
   const description = shown?.github_metadata?.description
   // The newest finished version is shown, even while a newer one is being analyzed.
   const context: RepositoryContext | null = shown ? { repository, analysis: shown } : null
+  const compact = context !== null && !onOverview
 
   return (
     <div className="mx-auto max-w-6xl">
-      <header className="mb-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-4xl font-bold break-all">
-              {repository.owner && <span className="font-normal text-muted">{repository.owner}/</span>}
-              {repository.name}
-            </h1>
-            {description && <p className="mt-2 max-w-2xl text-lg text-muted">{description}</p>}
-          </div>
-          <RepositoryActions repository={repository} />
+      {/* The overview introduces the repository. Every other tab is for working in, so the
+          header shrinks to one row there and leaves the screen to the content. */}
+      <header className={cn('flex gap-4', compact ? 'mb-2 items-start justify-between sm:items-center' : 'mb-6 flex-col sm:flex-row sm:items-start sm:justify-between')}>
+        <div className={cn('min-w-0 flex-1', compact && 'flex flex-wrap items-baseline gap-x-4 gap-y-1')}>
+          <h1 className={cn('font-bold wrap-anywhere', compact ? 'text-xl' : 'text-3xl sm:text-4xl')}>
+            {repository.owner && <span className="font-normal text-muted">{repository.owner}/</span>}
+            {repository.name}
+          </h1>
+          {!compact && description && <p className="mt-2 max-w-2xl text-lg text-muted">{description}</p>}
+          <Meta repository={repository} compact={compact} />
+          {!compact && (
+            <div className="mt-4 flex flex-wrap items-center gap-1.5">
+              <LabelEditor repositoryId={repository.id} labels={repository.labels} />
+              <CollectionPicker repositoryId={repository.id} memberOf={repository.collection_ids} />
+            </div>
+          )}
         </div>
-        <Meta repository={repository} />
-        <div className="mt-4 flex flex-wrap items-center gap-1.5">
-          <LabelEditor repositoryId={repository.id} labels={repository.labels} />
-          <CollectionPicker repositoryId={repository.id} memberOf={repository.collection_ids} />
-        </div>
+        <RepositoryActions repository={repository} />
       </header>
 
       {context ? (

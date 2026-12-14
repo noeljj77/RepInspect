@@ -28,6 +28,7 @@ export default function QuestionCard({
   const update = useUpdateQuestion(repositoryId)
   const remove = useDeleteQuestion(repositoryId)
   const [draft, setDraft] = useState(question.user_answer ?? '')
+  const [confirming, setConfirming] = useState(false)
   const id = useId()
   const dirty = draft.trim() !== (question.user_answer ?? '')
 
@@ -120,16 +121,37 @@ export default function QuestionCard({
               Save answer
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => remove.mutate(question.id)}
-            disabled={remove.isPending}
-            aria-label="Delete question"
-            title="Delete this question"
-            className={buttonClass('ghost', 'h-8 px-2')}
-          >
-            <Trash2 size={14} aria-hidden="true" />
-          </button>
+          {confirming ? (
+            <>
+              <button
+                type="button"
+                onClick={() => remove.mutate(question.id)}
+                disabled={remove.isPending}
+                className={buttonClass('ghost', 'h-8 px-2 text-xs text-danger hover:text-danger')}
+              >
+                Delete question and answer
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirming(false)}
+                className={buttonClass('ghost', 'h-8 px-2 text-xs')}
+              >
+                Keep it
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              // Ask first only when there is an answer to lose.
+              onClick={() => (draft.trim() ? setConfirming(true) : remove.mutate(question.id))}
+              disabled={remove.isPending}
+              aria-label="Delete question"
+              title="Delete this question"
+              className={buttonClass('ghost', 'h-8 px-2')}
+            >
+              <Trash2 size={14} aria-hidden="true" />
+            </button>
+          )}
         </div>
       </div>
       {(update.isError || remove.isError) && (

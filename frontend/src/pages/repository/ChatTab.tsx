@@ -37,10 +37,10 @@ function ConversationList({ repositoryId, selected }: { repositoryId: string; se
                 to={`?chat=${chat.id}`}
                 aria-current={chat.id === selected ? 'page' : undefined}
                 className={cn(
-                  'block rounded-md border-l-2 px-2.5 py-1.5 text-sm',
+                  'block rounded-md px-2.5 py-1.5 text-sm',
                   chat.id === selected
-                    ? 'border-mark bg-raised/60 text-ink'
-                    : 'border-transparent text-muted hover:bg-raised/40 hover:text-ink',
+                    ? 'bg-raised text-ink'
+                    : 'text-muted hover:bg-raised/60 hover:text-ink',
                 )}
               >
                 <span className="line-clamp-2">{chat.title}</span>
@@ -229,7 +229,7 @@ export default function ChatTab() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <div className="lg:sticky lg:top-4 lg:self-start">
+      <div className="lg:sticky lg:top-16 lg:self-start">
         <ConversationList repositoryId={repository.id} selected={chatId} />
         {index.truncated && (
           <p className="mt-4 text-xs text-muted">
@@ -247,7 +247,7 @@ export default function ChatTab() {
             onDeleted={() => setParams({})}
           />
         ) : (
-          <NewConversation repositoryId={repository.id} onStarted={(id) => setParams({ chat: id })} />
+          <NewConversation repositoryId={repository.id} onStarted={(id) => setParams({ chat: id }, { preventScrollReset: true })} />
         )}
       </div>
     </div>

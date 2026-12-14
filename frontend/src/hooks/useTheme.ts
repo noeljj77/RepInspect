@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 
 export type Theme = 'dark' | 'light'
 
@@ -14,19 +15,22 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener)
 }
 
-export function setTheme(theme: Theme) {
-  const root = document.documentElement
-  // Colours ease over for a moment, then the class goes so normal hover transitions are untouched.
-  root.classList.add('theme-changing')
-  root.dataset.theme = theme
-  window.setTimeout(() => root.classList.remove('theme-changing'), 300)
+function apply(theme: Theme) {
+  document.documentElement.dataset.theme = theme
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme])
+  listeners.forEach((listener) => listener())
+}
+
+export function setTheme(theme: Theme) {
   try {
     localStorage.setItem(STORAGE_KEY, theme)
   } catch {
     // Storage can be blocked; the choice then lasts until the page is closed.
   }
-  listeners.forEach((listener) => listener())
+  // The browser cross-fades two pictures of the page, which stays smooth however long the page is.
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if (document.startViewTransition && !reduced) document.startViewTransition(() => flushSync(() => apply(theme)))
+  else apply(theme)
 }
 
 export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void } {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { Logo } from '../ui/Logo'
 
 interface AuthShellProps {
@@ -11,6 +12,7 @@ interface AuthShellProps {
 
 /** Centered card used by the login and register pages. */
 export default function AuthShell({ title, description, children, footer }: AuthShellProps) {
+  usePageTitle(title)
   return (
     <div className="flex min-h-dvh flex-col items-center px-4 pt-10 pb-12 sm:pt-20">
       <Logo />

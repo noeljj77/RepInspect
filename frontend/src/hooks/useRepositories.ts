@@ -24,6 +24,7 @@ export function useRepositories() {
   return useQuery({
     queryKey: repositoriesKey,
     queryFn: api.listRepositories,
+    staleTime: 0, // includes practice progress, which changes on other pages
     refetchInterval: (query) =>
       query.state.data?.some((repo) => api.isInProgress(repo.latest_analysis)) ? POLL_MS : false,
   })

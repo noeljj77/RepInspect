@@ -175,6 +175,20 @@ describe('Repository page: labels, collections, refresh and delete', () => {
     expect(screen.queryByRole('link', { name: /View on GitHub/ })).not.toBeInTheDocument()
   })
 
+  it('closes the menu on Escape and names the browser tab after the repository', async () => {
+    const user = userEvent.setup()
+    open(`/repositories/${REPO_ID}`, { [`GET ${base}`]: { body: repositoryDetail() } })
+    const more = await screen.findByLabelText('More')
+
+    await user.click(more)
+    expect(more.closest('details')).toHaveAttribute('open')
+    await user.keyboard('{Escape}')
+
+    expect(more.closest('details')).not.toHaveAttribute('open')
+    expect(more).toHaveFocus()
+    expect(document.title).toBe('flask · RepInspect')
+  })
+
   it('deletes the repository only after confirming', async () => {
     const user = userEvent.setup()
     const { fetchMock, router } = open(`/repositories/${REPO_ID}`, {

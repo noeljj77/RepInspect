@@ -1,9 +1,10 @@
 import { Ellipsis, RefreshCw, Trash2, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { isInProgress, type RepositoryDetail } from '../../api/repositories'
 import { useDeleteRepository, useStartAnalysis, useUploadNewVersion } from '../../hooks/useRepositories'
+import { useMenu } from '../../hooks/useMenu'
 import { buttonClass } from '../ui/button'
 import Spinner from '../ui/Spinner'
 
@@ -57,21 +58,12 @@ export default function RepositoryActions({ repository }: { repository: Reposito
   const remove = useDeleteRepository(repository.id)
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
-  const menu = useRef<HTMLDetailsElement>(null)
+  const menu = useMenu()
   const busy = isInProgress(repository.latest_analysis)
   const error = refresh.error ?? upload.error ?? remove.error
 
-  useEffect(() => {
-    // A <details> menu stays open until its summary is clicked again; close it on outside clicks too.
-    function close(event: PointerEvent) {
-      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false
-    }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [])
-
   return (
-    <div className="flex flex-col items-start gap-2 sm:items-end">
+    <div className="flex flex-col items-start shrink-0 gap-2 sm:items-end">
       <div className="flex flex-wrap gap-2">
         {repository.source_type === 'zip' ? (
           <ZipPicker

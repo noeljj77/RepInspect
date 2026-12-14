@@ -35,15 +35,19 @@ describe('LandingPage', () => {
     ])
   })
 
-  it('shows a recording of the app, with a still for reduced motion', () => {
+  it('shows a recording of the app that can be paused', async () => {
+    const user = userEvent.setup()
     mockApi({ 'GET /api/auth/me': loggedOut })
     renderRoute('/')
 
-    expect(screen.getByRole('img', { name: /Recording of RepInspect/ })).toHaveAttribute('src', '/how-it-works.gif')
-    expect(document.querySelector('source[media="(prefers-reduced-motion: reduce)"]')).toHaveAttribute(
-      'srcset',
-      '/how-it-works-still.png',
-    )
+    const recording = screen.getByRole('img', { name: /Recording of RepInspect/ })
+    expect(recording).toHaveAttribute('src', '/how-it-works.webp')
+
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
+    expect(recording).toHaveAttribute('src', '/how-it-works-still.png')
+
+    await user.click(screen.getByRole('button', { name: 'Play' }))
+    expect(recording).toHaveAttribute('src', '/how-it-works.webp')
   })
 
   it('lets the example question status be changed', async () => {

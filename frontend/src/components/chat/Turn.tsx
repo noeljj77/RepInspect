@@ -141,7 +141,7 @@ export default function Turn({
   retrying: boolean
 }) {
   return (
-    <article className="border-t border-line py-6 first:border-t-0 first:pt-0">
+    <article className="scroll-mt-16 border-t border-line py-6 first:border-t-0 first:pt-0">
       <h3 className="mb-3 text-[17px] font-semibold leading-snug whitespace-pre-wrap">{question.content}</h3>
       {answer && (
         <Answer

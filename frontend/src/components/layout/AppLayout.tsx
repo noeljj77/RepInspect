@@ -1,10 +1,12 @@
 import { LayoutDashboard, LogOut } from 'lucide-react'
+import { useEffect } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 
 import { isInProgress } from '../../api/repositories'
 import { useCurrentUser, useLogout } from '../../hooks/useAuth'
 import { useRepositories } from '../../hooks/useRepositories'
 import { cn } from '../../lib/cn'
+import { preloadPages } from '../../pages/loaders'
 import SidebarCollections from '../library/SidebarCollections'
 import { Logo } from '../ui/Logo'
 import ThemeSwitch from '../ui/ThemeSwitch'
@@ -42,9 +44,8 @@ function AccountMenu() {
 
 const linkClass = ({ isActive }: { isActive: boolean }) =>
   cn(
-    // The active item is marked like a highlighted line of code: an amber bar in the margin.
-    'flex h-8 min-w-0 items-center gap-2.5 rounded-r-md border-l-2 px-2.5 text-sm transition-colors',
-    isActive ? 'border-mark bg-mark/10 text-ink' : 'border-transparent text-muted hover:bg-raised/60 hover:text-ink',
+    'flex h-8 min-w-0 items-center gap-2.5 rounded-md px-2.5 text-sm transition-colors',
+    isActive ? 'bg-raised font-medium text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink',
   )
 
 /** Every repository in the library, one click away from any page. */
@@ -53,7 +54,7 @@ function SidebarRepositories() {
 
   return (
     <section aria-labelledby="sidebar-repositories">
-      <h2 id="sidebar-repositories" className="mb-1.5 px-2.5 font-mono text-[11px] tracking-wide text-faint">
+      <h2 id="sidebar-repositories" className="mb-1.5 px-2.5 text-xs font-medium text-faint">
         Repositories
       </h2>
       {repositories.length === 0 ? (
@@ -88,9 +89,16 @@ function SidebarRepositories() {
 
 export default function AppLayout() {
   const signOut = useSignOut()
+  useEffect(preloadPages, [])
 
   return (
     <div className="app-shell min-h-dvh md:grid md:grid-cols-[15.5rem_1fr]">
+      <a
+        href="#content"
+        className="sr-only z-30 rounded-md bg-mark px-3 py-2 text-sm font-semibold text-mark-ink focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        Skip to content
+      </a>
       <aside className="flex flex-col border-b border-line bg-surface md:sticky md:top-0 md:h-dvh md:border-r md:border-b-0">
         <div className="flex h-14 shrink-0 items-center justify-between px-4">
           <Logo to="/dashboard" />
@@ -119,7 +127,7 @@ export default function AppLayout() {
         </div>
       </aside>
 
-      <main className="min-w-0 px-4 py-8 sm:px-8 lg:px-12">
+      <main id="content" tabIndex={-1} className="min-w-0 focus:outline-none px-4 py-8 sm:px-8 lg:px-12">
         <Outlet />
       </main>
     </div>

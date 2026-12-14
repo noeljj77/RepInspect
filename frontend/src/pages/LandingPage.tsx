@@ -7,6 +7,7 @@ import PublicHeader from '../components/layout/PublicHeader'
 import { buttonClass } from '../components/ui/button'
 import { LogoMark } from '../components/ui/Logo'
 import { useCurrentUser } from '../hooks/useAuth'
+import { usePageTitle } from '../hooks/usePageTitle'
 
 const steps = [
   {
@@ -25,6 +26,7 @@ const steps = [
 
 export default function LandingPage() {
   const { data: user } = useCurrentUser()
+  usePageTitle()
 
   return (
     <div className="min-h-dvh">

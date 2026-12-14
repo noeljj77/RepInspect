@@ -22,7 +22,9 @@ const SCOPE_LABELS: Record<string, string> = {
 function groupBySource(dependencies: Dependency[]): Array<[string, Dependency[]]> {
   const groups = new Map<string, Dependency[]>()
   for (const dep of dependencies) groups.set(dep.source_file, [...(groups.get(dep.source_file) ?? []), dep])
-  return [...groups]
+  // The project's own manifest first, then those of examples and sub-packages.
+  const depth = (path: string) => path.split('/').length
+  return [...groups].sort(([a], [b]) => depth(a) - depth(b) || a.localeCompare(b))
 }
 
 const selectClass =
@@ -103,7 +105,13 @@ export default function DependenciesTab() {
                   {ECOSYSTEMS[deps[0].ecosystem]}, {deps.length} {deps.length === 1 ? 'dependency' : 'dependencies'}
                 </span>
               </header>
-              <table className="w-full text-sm">
+              <table className="w-full table-fixed text-sm">
+                <colgroup>
+                  <col className="w-[42%]" />
+                  <col className="w-1/4" />
+                  <col />
+                  <col className="w-20" />
+                </colgroup>
                 <thead className="sr-only">
                   <tr>
                     <th scope="col">Name</th>
@@ -115,17 +123,17 @@ export default function DependenciesTab() {
                 <tbody className="divide-y divide-line">
                   {deps.map((dep, index) => (
                     <tr key={`${dep.name}:${dep.scope}:${index}`}>
-                      <td className="px-5 py-2 font-mono text-[13px] break-all">{dep.name}</td>
+                      <td className="px-5 py-2 font-mono text-[13px] wrap-anywhere">{dep.name}</td>
                       <td className="px-3 py-2 text-muted">{dep.version_spec ?? 'any version'}</td>
                       <td className="px-3 py-2 text-muted">{SCOPE_LABELS[dep.scope] ?? dep.scope}</td>
-                      <td className="px-5 py-2 text-right">
+                      <td className="py-2 pr-5 text-right whitespace-nowrap">
                         {dep.line ? (
                           <Link
                             to={fileLink(repository.id, dep.source_file, dep.line)}
                             className="text-faint hover:text-ink"
                             aria-label={`Line ${dep.line} in ${dep.source_file}`}
                           >
-                            {dep.line}
+                            line {dep.line}
                           </Link>
                         ) : null}
                       </td>

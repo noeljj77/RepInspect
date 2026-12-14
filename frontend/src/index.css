@@ -17,7 +17,7 @@
   --color-line: #283040;
   --color-ink: #e8ebf1;
   --color-muted: #9aa4b6;
-  --color-faint: #737d92;
+  --color-faint: #838da2;
 
   --color-mark: #f5c451;
   --color-mark-ink: #231a05;
@@ -29,7 +29,6 @@
   --color-danger: #f08a8a;
 
   --shadow-pop: 0 14px 34px -14px rgb(0 0 0 / 0.7);
-  --shadow-lift: 0 26px 64px -30px rgb(0 0 0 / 0.75);
 
   /* Tighter corners than the defaults: precise, like an editor, not bubbly. */
   --radius-md: 0.3125rem;
@@ -45,7 +44,7 @@
   --color-line: #d6dce6;
   --color-ink: #121826;
   --color-muted: #4d586c;
-  --color-faint: #6a7589;
+  --color-faint: #5f6a7e;
 
   --color-mark: #f2bd3e;
   --color-mark-ink: #231a05;
@@ -56,7 +55,6 @@
   --color-danger: #bd2f2f;
 
   --shadow-pop: 0 14px 34px -14px rgb(18 24 38 / 0.28);
-  --shadow-lift: 0 26px 64px -34px rgb(18 24 38 / 0.35);
 }
 
 @layer base {
@@ -71,10 +69,6 @@
   body {
     @apply bg-canvas text-ink font-sans antialiased;
     font-optical-sizing: auto;
-    /* A faint dot grid, like squared paper: it gives the page a surface without competing with content. */
-    background-image: radial-gradient(color-mix(in srgb, var(--color-ink) 9%, transparent) 1px, transparent 1px);
-    background-size: 22px 22px;
-    background-attachment: fixed;
   }
 
   h1,
@@ -103,22 +97,19 @@
     scrollbar-color: var(--color-line) transparent;
   }
 
+  html {
+    accent-color: var(--color-mark);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--color-mark-text);
+  }
+
   ::selection {
     background: color-mix(in srgb, var(--color-mark) 40%, transparent);
     color: var(--color-ink);
   }
-}
-
-/* Switching theme: let colours ease over instead of flashing. Not applied on first load. */
-html.theme-changing,
-html.theme-changing *,
-html.theme-changing *::before,
-html.theme-changing *::after {
-  transition:
-    background-color 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease,
-    fill 0.25s ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,10 +140,6 @@ html.theme-changing *::after {
     --color-ok: #1b7f54;
     --color-danger: #bd2f2f;
     color-scheme: light;
-  }
-
-  body {
-    background-image: none;
   }
 
   /* Hide everything except the report and the elements that contain it. */
@@ -259,4 +246,15 @@ html.theme-changing *::after {
     width: 100%;
     opacity: 0.35;
   }
+}
+
+/* Rows of source code off screen keep their height but are not laid out or painted. */
+.code-line {
+  content-visibility: auto;
+  contain-intrinsic-height: 1.5rem;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.2s;
 }

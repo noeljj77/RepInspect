@@ -1,7 +1,12 @@
 import { Download, FileText, Printer } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import type { MouseEvent } from 'react'
 
+import { useMenu } from '../../hooks/useMenu'
 import { downloadText, fileSafe, printAsPdf } from '../../lib/exportReport'
+
+function close(event: MouseEvent) {
+  event.currentTarget.closest('details')!.open = false
+}
 
 /** "Export" menu for a report: a Markdown file, or the print dialog for saving as PDF. */
 export default function ExportMenu({
@@ -12,21 +17,8 @@ export default function ExportMenu({
   title: string
   getMarkdown: () => string
 }) {
-  const menu = useRef<HTMLDetailsElement>(null)
+  const menu = useMenu()
 
-  useEffect(() => {
-    // A <details> menu stays open until its summary is clicked again; close it on outside clicks too.
-    function close(event: PointerEvent) {
-      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false
-    }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [])
-
-  const choose = (action: () => void) => () => {
-    if (menu.current) menu.current.open = false
-    action()
-  }
   const item = 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm hover:bg-raised/60'
 
   return (
@@ -39,12 +31,22 @@ export default function ExportMenu({
         <button
           type="button"
           className={item}
-          onClick={choose(() => downloadText(`${fileSafe(title)}.md`, getMarkdown()))}
+          onClick={(event) => {
+            close(event)
+            downloadText(`${fileSafe(title)}.md`, getMarkdown())
+          }}
         >
           <FileText size={14} aria-hidden="true" />
           Download as Markdown
         </button>
-        <button type="button" className={item} onClick={choose(() => printAsPdf(title))}>
+        <button
+          type="button"
+          className={item}
+          onClick={(event) => {
+            close(event)
+            printAsPdf(title)
+          }}
+        >
           <Printer size={14} aria-hidden="true" />
           Save as PDF
         </button>

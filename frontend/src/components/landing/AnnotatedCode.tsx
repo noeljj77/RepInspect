@@ -48,7 +48,7 @@ function Citation({ children }: { children: string }) {
 /** Static illustration of a cited answer, used in the landing page hero. */
 export default function AnnotatedCode() {
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
+    <figure className="overflow-hidden rounded-xl border border-line bg-surface">
       <div className="flex items-center gap-2 border-b border-line px-4 py-2.5 text-sm text-muted">
         <FileCode2 size={15} strokeWidth={1.75} aria-hidden="true" />
         <span className="font-mono text-[13px]">api/auth.py</span>

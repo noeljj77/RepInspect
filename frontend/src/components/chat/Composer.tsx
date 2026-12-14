@@ -34,7 +34,7 @@ export default function Composer({ onAsk, busy, placeholder, autoFocus }: Props)
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-line bg-surface p-2 focus-within:border-faint">
+    <form onSubmit={submit} className="rounded-xl border border-line bg-surface p-2 transition-colors focus-within:border-mark">
       <label htmlFor={id} className="sr-only">
         Your question
       </label>
@@ -43,11 +43,12 @@ export default function Composer({ onAsk, busy, placeholder, autoFocus }: Props)
         value={question}
         onChange={(event) => setQuestion(event.target.value)}
         onKeyDown={onKeyDown}
-        rows={2}
+        rows={1}
         maxLength={MAX_LENGTH}
         autoFocus={autoFocus}
         placeholder={placeholder ?? 'Ask about this repository'}
-        className="block w-full resize-none bg-transparent px-2 py-1.5 text-[15px] leading-relaxed placeholder:text-faint focus:outline-none focus-visible:outline-none"
+        // Starts at one line so it covers little of the answer above, and grows with the question.
+        className="block field-sizing-content max-h-48 w-full resize-none bg-transparent px-2 py-1.5 text-[15px] leading-relaxed placeholder:text-faint focus:outline-none focus-visible:outline-none"
       />
       <div className="flex items-center justify-between gap-3 px-2 pt-1">
         <span className="text-xs text-faint">Enter to send, Shift+Enter for a new line</span>

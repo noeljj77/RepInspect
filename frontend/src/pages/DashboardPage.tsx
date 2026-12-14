@@ -1,9 +1,11 @@
 import AddRepositoryForm from '../components/repository/AddRepositoryForm'
 import RepositoryList from '../components/repository/RepositoryList'
 import { useCurrentUser } from '../hooks/useAuth'
+import { usePageTitle } from '../hooks/usePageTitle'
 import { useRepositories } from '../hooks/useRepositories'
 
 export default function DashboardPage() {
+  usePageTitle('Your library')
   const { data: user } = useCurrentUser()
   const { data: repositories } = useRepositories()
   const count = repositories?.length ?? 0

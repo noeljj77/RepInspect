@@ -1,7 +1,8 @@
 import { FolderPlus } from 'lucide-react'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 
 import { useCollections, useCreateCollection, useToggleCollection } from '../../hooks/useLibrary'
+import { useMenu } from '../../hooks/useMenu'
 
 /** A menu of the person's collections, with a checkbox for this repository in each. */
 export default function CollectionPicker({ repositoryId, memberOf }: { repositoryId: string; memberOf: string[] }) {
@@ -9,16 +10,7 @@ export default function CollectionPicker({ repositoryId, memberOf }: { repositor
   const toggle = useToggleCollection(repositoryId)
   const create = useCreateCollection()
   const [name, setName] = useState('')
-  const menu = useRef<HTMLDetailsElement>(null)
-
-  useEffect(() => {
-    // A <details> menu stays open until its summary is clicked again; close it on outside clicks too.
-    function close(event: PointerEvent) {
-      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false
-    }
-    document.addEventListener('pointerdown', close)
-    return () => document.removeEventListener('pointerdown', close)
-  }, [])
+  const menu = useMenu()
 
   function createAndAdd(event: FormEvent) {
     event.preventDefault()

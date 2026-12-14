@@ -12,7 +12,7 @@ function Content({
   onSelectLine: (line: number) => void
 }) {
   return (
-    <div className="max-w-[80ch] space-y-4 text-[15px]">
+    <div className="max-w-[75ch] space-y-4 text-[15px]">
       {content.determined ? (
         <p className="leading-relaxed">{content.purpose}</p>
       ) : (
@@ -66,13 +66,12 @@ export default function FileExplanation({
   onSelectLine: (line: number) => void
 }) {
   return (
-    <section aria-label="Explanation of this file" className="mb-4 rounded-lg border border-line bg-surface px-4 py-3.5">
+    <section aria-label="Explanation of this file" className="mb-4">
       <ExplanationPanel
         repositoryId={repositoryId}
         kind="file"
         path={path}
         actionLabel="Explain this file"
-        intro={<p>Get a plain-language summary of what this file does, its key parts, and what goes in and out.</p>}
       >
         {(content) => <Content repositoryId={repositoryId} content={content} onSelectLine={onSelectLine} />}
       </ExplanationPanel>

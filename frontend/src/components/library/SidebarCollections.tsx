@@ -48,7 +48,7 @@ function CollectionRow({ collection, active }: { collection: Collection; active:
         aria-current={active ? 'true' : undefined}
         className={cn(
           'flex h-8 min-w-0 flex-1 items-center justify-between gap-2 rounded-md px-2.5 text-sm transition-colors',
-          active ? 'bg-raised text-ink' : 'text-muted hover:bg-raised/50 hover:text-ink',
+          active ? 'bg-raised font-medium text-ink' : 'text-muted hover:bg-raised/60 hover:text-ink',
         )}
       >
         <span className="truncate">{collection.name}</span>
@@ -100,7 +100,7 @@ export default function SidebarCollections() {
   return (
     <section aria-labelledby="collections-heading">
       <div className="mb-1.5 flex items-center justify-between px-2.5">
-        <h2 id="collections-heading" className="font-mono text-[11px] tracking-wide text-faint">
+        <h2 id="collections-heading" className="text-xs font-medium text-faint">
           Collections
         </h2>
         <button
@@ -120,14 +120,17 @@ export default function SidebarCollections() {
           ))}
         </ul>
       )}
-      {(adding || collections.length === 0) && (
+      {collections.length === 0 && !adding && (
+        <p className="px-2.5 text-sm text-faint">Group repositories, for example by interview.</p>
+      )}
+      {adding && (
         <form onSubmit={submit} className="mt-1">
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
             onKeyDown={(event) => event.key === 'Escape' && setAdding(false)}
             maxLength={80}
-            autoFocus={adding}
+            autoFocus
             aria-label="New collection name"
             placeholder="New collection, then Enter"
             className="h-8 w-full rounded-md border border-line bg-canvas px-2.5 text-sm placeholder:text-faint focus:border-mark focus:outline-none"

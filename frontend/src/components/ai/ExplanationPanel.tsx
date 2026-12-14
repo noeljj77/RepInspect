@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 
 import type { AiKind, ContentByKind, Explanation } from '../../api/ai'
 import { useAiExplanation, useRequestExplanation } from '../../hooks/useAiExplanation'
+import { cn } from '../../lib/cn'
 import { formatRelativeTime } from '../../lib/format'
 import { buttonClass } from '../ui/button'
 import LoadingLine from '../ui/LoadingLine'
@@ -37,7 +38,7 @@ interface Props<K extends AiKind> {
   kind: K
   path?: string
   /** Shown before anything has been requested. */
-  intro: ReactNode
+  intro?: ReactNode
   actionLabel: string
   children: (content: ContentByKind[K]) => ReactNode
 }
@@ -108,9 +109,9 @@ export default function ExplanationPanel<K extends AiKind>({
           {explanation.error_message ?? 'The explanation could not be written.'}
         </p>
       ) : (
-        <div className="max-w-prose text-sm text-muted">{intro}</div>
+        intro && <div className="max-w-prose text-sm text-muted">{intro}</div>
       )}
-      <button type="button" onClick={start} disabled={busy} className={buttonClass('secondary', 'mt-3 h-9')}>
+      <button type="button" onClick={start} disabled={busy} className={buttonClass('secondary', cn('h-9', (failed || Boolean(intro)) && 'mt-3'))}>
         {busy ? <Spinner size={15} tone="hint" /> : <Sparkles size={15} className="text-hint" aria-hidden="true" />}
         {failed ? 'Try again' : actionLabel}
       </button>

@@ -13,7 +13,7 @@ export function RequireAuth() {
   const location = useLocation()
 
   if (isPending) return <CheckingSession />
-  if (!user) return <Navigate to="/login" state={{ from: location.pathname }} replace />
+  if (!user) return <Navigate to="/login" state={{ from: location.pathname + location.search }} replace />
   return <Outlet />
 }
 

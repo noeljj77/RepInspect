@@ -136,7 +136,7 @@ export default function FileViewer({ repositoryId, path, line, onSelectLine }: P
   }
 
   return (
-    <div className="min-w-0">
+    <div className="@container min-w-0">
       <header className="mb-3">
         <h2 className="font-mono text-[15px] break-all">{file.path}</h2>
         <p className="mt-1 text-sm text-muted">
@@ -158,7 +158,7 @@ export default function FileViewer({ repositoryId, path, line, onSelectLine }: P
       {/* Keyed by path so a half-finished request for one file never shows on another. */}
       <FileExplanation key={file.path} repositoryId={repositoryId} path={file.path} onSelectLine={onSelectLine} />
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]">
+      <div className="grid gap-4 @4xl:grid-cols-[minmax(0,1fr)_16rem]">
         <div className="min-w-0">
           <CodeViewer content={file.content} highlightLine={line} onSelectLine={onSelectLine} />
         </div>
