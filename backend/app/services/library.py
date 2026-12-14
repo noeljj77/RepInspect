@@ -1,10 +1,11 @@
 """Managing a library: labels, deleting repositories, uploads and the history of versions."""
 
 import uuid
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import InstrumentedAttribute, Session, defer
 
 from app.models import (
     IN_PROGRESS_STATUSES,
@@ -61,11 +62,16 @@ def collection_ids(
     return found
 
 
-def latest_completed(db: Session, repository_id: uuid.UUID) -> RepositoryAnalysis | None:
+def latest_completed(
+    db: Session, repository_id: uuid.UUID, *, without: Sequence[InstrumentedAttribute] = ()
+) -> RepositoryAnalysis | None:
     """The newest version that finished. A refresh in progress (or one that failed) does
-    not replace it until the new version is complete."""
+    not replace it until the new version is complete.
+
+    Columns in `without` are left out, and loaded only if something reads them."""
     return db.scalar(
         select(RepositoryAnalysis)
+        .options(*(defer(column) for column in without))
         .where(
             RepositoryAnalysis.saved_repository_id == repository_id,
             RepositoryAnalysis.status == AnalysisStatus.COMPLETED,

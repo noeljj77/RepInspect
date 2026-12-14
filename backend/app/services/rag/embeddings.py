@@ -67,21 +67,30 @@ class SentenceTransformerEmbedder:
         self._lock = threading.Lock()
 
     def _encode(self, texts: list[str]) -> np.ndarray:
-        with self._lock:
-            vectors = self._model.encode(
-                texts,
-                batch_size=self._batch_size,
-                normalize_embeddings=True,
-                convert_to_numpy=True,
-                show_progress_bar=False,
-            )
-        return np.asarray(vectors, dtype=np.float32)
+        # Texts of similar length go together, because a batch is padded to its longest text.
+        order = sorted(range(len(texts)), key=lambda i: len(texts[i]), reverse=True)
+        vectors = np.empty((len(texts), self.dimension), dtype=np.float32)
+        for start in range(0, len(order), self._batch_size):
+            batch = order[start : start + self._batch_size]
+            # Locked per batch, so a chat question can slip in while a repository is indexed.
+            with self._lock:
+                vectors[batch] = self._model.encode(
+                    [texts[i] for i in batch],
+                    batch_size=self._batch_size,
+                    normalize_embeddings=True,
+                    convert_to_numpy=True,
+                    show_progress_bar=False,
+                )
+        return vectors
 
     def embed_documents(self, texts: list[str]) -> np.ndarray:
         return self._encode(texts)
 
     def embed_query(self, text: str) -> np.ndarray:
         return self._encode([self._query_prefix + text])[0]
+
+
+_load_lock = threading.Lock()
 
 
 @lru_cache
@@ -99,4 +108,13 @@ def _shared_embedder() -> SentenceTransformerEmbedder:
 
 def get_embedder() -> Embedder:
     """The process-wide model, loaded on first use. Tests replace this with a fake."""
-    return _shared_embedder()
+    with _load_lock:  # lru_cache alone would let two threads load the model at once
+        return _shared_embedder()
+
+
+def is_loaded() -> bool:
+    return _shared_embedder.cache_info().currsize > 0
+
+
+def warm_up() -> None:
+    get_embedder()

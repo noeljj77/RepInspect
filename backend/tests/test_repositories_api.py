@@ -20,7 +20,7 @@ URL = "https://github.com/Owner/Repo"
 class NoopRunner:
     """Accepts jobs but never runs them, leaving analyses in the `queued` state."""
 
-    def submit(self, job, *args) -> None:
+    def submit(self, job, *args, pool="ai") -> None:
         pass
 
     def shutdown(self) -> None:

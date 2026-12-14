@@ -52,7 +52,7 @@ def _start_analysis(
     """Queue a new analysis and hand it to the background runner."""
     _check_analysis_limit(db, user)
     analysis = repositories.create_analysis(db, repository)
-    runner.submit(run_analysis, analysis.id)
+    runner.submit(run_analysis, analysis.id, pool="analysis")
     db.expire_all()  # an inline runner may already have finished it, in its own session
     return analysis
 
@@ -342,7 +342,7 @@ def _queue_upload(
         os.replace(incoming, artifacts.upload_path(analysis.id))
     finally:
         incoming.unlink(missing_ok=True)
-    runner.submit(run_analysis, analysis.id)
+    runner.submit(run_analysis, analysis.id, pool="analysis")
     db.expire_all()  # see _start_analysis
     return _detail(db, repository)
 

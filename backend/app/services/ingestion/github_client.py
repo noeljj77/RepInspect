@@ -8,6 +8,7 @@ Security properties:
 - Private repositories are refused even if the configured token could read them.
 """
 
+import logging
 import re
 import time
 from datetime import UTC, datetime
@@ -26,6 +27,8 @@ from app.services.ingestion.errors import (
     RepositoryNotFound,
     RepositoryTooLarge,
 )
+
+logger = logging.getLogger(__name__)
 
 API_HOST = "api.github.com"
 ALLOWED_HOSTS = frozenset({API_HOST, "codeload.github.com"})
@@ -247,6 +250,15 @@ class GitHubClient:
                     raise
                 _sleep(delay)
                 continue
+            if response.status_code == 401 and self._token:
+                # An expired or revoked token fails even for public repositories, which need
+                # none. Carry on without it, at GitHub's lower limit, and tell the operator.
+                logger.warning("GitHub rejected GITHUB_TOKEN; continuing without it. Renew it.")
+                self._token = None
+                response.close()
+                return self._get(
+                    url, headers=headers, stream=stream, retry_not_found=retry_not_found
+                )
             retryable = response.status_code in (502, 503, 504) or (
                 retry_not_found and response.status_code == 404
             )

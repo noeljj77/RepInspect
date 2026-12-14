@@ -156,7 +156,7 @@ class FakeGitHub:
 class InlineRunner:
     """Runs jobs immediately, in the calling thread, so tests need no waiting."""
 
-    def submit(self, job, *args) -> None:
+    def submit(self, job, *args, pool="ai") -> None:
         job(*args)
 
     def shutdown(self) -> None:

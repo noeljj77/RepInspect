@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select, update
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, defer
 
 from app.models import (
     IN_PROGRESS_STATUSES,
@@ -96,6 +96,8 @@ def latest_analyses(
     # which is the highest version.
     rows = db.scalars(
         select(RepositoryAnalysis)
+        # Large, and the library list never shows them.
+        .options(defer(RepositoryAnalysis.readme_text), defer(RepositoryAnalysis.technologies))
         .ext(distinct_on(RepositoryAnalysis.saved_repository_id))
         .where(RepositoryAnalysis.saved_repository_id.in_(repository_ids))
         .order_by(RepositoryAnalysis.saved_repository_id, RepositoryAnalysis.version.desc())

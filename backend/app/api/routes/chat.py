@@ -22,7 +22,7 @@ from app.models import (
 )
 from app.schemas.chat import AskIn, ChatOut, ChatSummary, IndexOut, MessageOut
 from app.services.ai import limits
-from app.services.rag import indexer
+from app.services.rag import embeddings, indexer
 from app.services.rag.chat_jobs import run_chat_job
 from app.worker.runner import JobRunner, get_job_runner
 
@@ -54,8 +54,14 @@ def _index_out(record: SearchIndex | None) -> IndexOut:
 def get_index(
     analysis: RepositoryAnalysis = Depends(get_completed_analysis),
     db: Session = Depends(get_db),
+    runner: JobRunner = Depends(get_job_runner),
 ) -> IndexOut:
-    return _index_out(db.get(SearchIndex, analysis.id))
+    record = db.get(SearchIndex, analysis.id)
+    if record is not None and record.status == IndexStatus.READY and not embeddings.is_loaded():
+        # After a restart the model takes seconds to load. Opening chat starts that now,
+        # instead of adding it to the first question.
+        runner.submit(embeddings.warm_up)
+    return _index_out(record)
 
 
 @router.post("/index", response_model=IndexOut, status_code=status.HTTP_202_ACCEPTED)
@@ -71,7 +77,7 @@ def build_index(
             status.HTTP_409_CONFLICT, detail="The search index is already being built"
         )
     record = indexer.request_index(db, analysis.id)
-    runner.submit(indexer.run_index_job, analysis.id)
+    runner.submit(indexer.run_index_job, analysis.id, pool="analysis")
     db.refresh(record)
     return _index_out(record)
 

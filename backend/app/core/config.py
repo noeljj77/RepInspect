@@ -71,6 +71,8 @@ class Settings(BaseSettings):
 
     # Analyses run in background threads inside the API process.
     analysis_workers: int = Field(default=2, gt=0)
+    # AI jobs mostly wait for the model, so more of them can run side by side.
+    ai_workers: int = Field(default=6, gt=0)
     max_active_analyses_per_user: int = Field(default=3, gt=0)
 
     # --- AI explanations ---------------------------------------------------

@@ -4,13 +4,17 @@ Jobs run in a small thread pool inside the API process. Their state is stored in
 database, so a restart loses nothing except jobs that were mid-run (those are marked
 failed on startup, see services/repositories.mark_interrupted). If load grows, this
 can be swapped for a real queue (Redis + a worker process) behind the same `submit`.
+
+There are two pools. Imports and indexing use the CPU for up to minutes; AI jobs mostly wait
+for a reply from the model. Sharing one pool would leave a chat question stuck behind
+someone else's import.
 """
 
 import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
-from typing import Any
+from typing import Any, Literal
 
 from app.core.config import get_settings
 
@@ -18,16 +22,17 @@ logger = logging.getLogger(__name__)
 
 
 class JobRunner:
-    def __init__(self, workers: int):
-        self._executor: ThreadPoolExecutor | None = None
-        self._workers = workers
+    def __init__(self, analysis_workers: int, ai_workers: int):
+        # ThreadPoolExecutor starts its threads on demand, so an idle pool costs nothing.
+        self._pools = {
+            "analysis": ThreadPoolExecutor(analysis_workers, thread_name_prefix="analysis"),
+            "ai": ThreadPoolExecutor(ai_workers, thread_name_prefix="ai"),
+        }
 
-    def submit(self, job: Callable[..., None], *args: Any) -> None:
-        if self._executor is None:
-            self._executor = ThreadPoolExecutor(
-                max_workers=self._workers, thread_name_prefix="analysis"
-            )
-        self._executor.submit(self._run, job, *args)
+    def submit(
+        self, job: Callable[..., None], *args: Any, pool: Literal["analysis", "ai"] = "ai"
+    ) -> None:
+        self._pools[pool].submit(self._run, job, *args)
 
     @staticmethod
     def _run(job: Callable[..., None], *args: Any) -> None:
@@ -39,12 +44,13 @@ class JobRunner:
             logger.exception("Background job crashed")
 
     def shutdown(self) -> None:
-        if self._executor is not None:
-            self._executor.shutdown(wait=False, cancel_futures=True)
-            self._executor = None
+        for pool in self._pools.values():
+            pool.shutdown(wait=False, cancel_futures=True)
+        get_job_runner.cache_clear()  # a pool cannot be reused once it is shut down
 
 
 @lru_cache
 def get_job_runner() -> JobRunner:
     """FastAPI dependency. Tests override it with a runner that executes inline."""
-    return JobRunner(workers=get_settings().analysis_workers)
+    settings = get_settings()
+    return JobRunner(settings.analysis_workers, settings.ai_workers)

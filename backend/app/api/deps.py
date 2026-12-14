@@ -60,7 +60,12 @@ def get_completed_analysis(
     While a refresh runs (or after one fails) this is still the previous version, so the
     files, explanations and chat stay usable until the new version is complete.
     """
-    analysis = library.latest_completed(db, repository.id)
+    # Nearly every tab depends on this, and few need the large columns.
+    analysis = library.latest_completed(
+        db,
+        repository.id,
+        without=(RepositoryAnalysis.readme_text, RepositoryAnalysis.technologies),
+    )
     if analysis is None:
         raise HTTPException(status.HTTP_409_CONFLICT, detail="The analysis has not finished yet")
     return analysis

@@ -356,3 +356,29 @@ def test_rate_limits_are_not_retried():
         github.get_repository("o", "r")
 
     assert len(calls) == 1
+
+
+def test_an_expired_token_is_dropped_instead_of_failing_every_import(fake, caplog):
+    sent = []
+    inner = fake.transport()
+
+    def handler(request):
+        sent.append(request.headers.get("authorization"))
+        if sent[-1]:
+            return httpx.Response(401, json={"message": "Bad credentials"})
+        return inner.handle_request(request)
+
+    with client_with(handler, token="expired") as github:
+        github.get_repository("o", "r")
+        github.get_languages("o", "r")
+
+    assert sent == ["Bearer expired", None, None]  # tried once, then left out for good
+    assert "GITHUB_TOKEN" in caplog.text and "expired" not in caplog.text
+
+
+def test_a_401_without_a_token_is_still_an_error():
+    with (
+        client_with(lambda request: httpx.Response(401)) as github,
+        pytest.raises(GitHubUnavailable),
+    ):
+        github.get_repository("o", "r")
