@@ -48,7 +48,7 @@ frontend/    React + Vite single-page app, end-to-end tests (e2e/)
 docker/      Container init scripts (Postgres)
 .github/     CI workflow
 docs/        Architecture and design notes
-scripts/     One command that runs every check
+scripts/     start.py runs the app, check.py runs every check
 ```
 
 ## Getting started
@@ -58,6 +58,23 @@ scripts/     One command that runs every check
 - Python 3.11+
 - Node.js 20+
 - Docker (for PostgreSQL)
+
+### Run it
+
+RepInspect runs entirely on your own computer. Start Docker, then:
+
+```bash
+python scripts/start.py
+```
+
+The first run installs everything, which takes a few minutes. After that it only starts the
+database, the backend and the frontend, and opens http://localhost:5173. Press Ctrl+C to stop.
+Accounts and imported repositories are kept for next time.
+
+You need the internet for the first run, to import from GitHub and for the AI features, which
+also need a `GEMINI_API_KEY` in `backend/.env` (see [AI explanations](#ai-explanations)).
+
+The steps below do the same by hand, which is handy for development.
 
 ### 1. Start the database
 
