@@ -19,6 +19,8 @@ htmlcov/
 node_modules/
 dist/
 coverage/
+e2e-results/
+playwright-report/
 *.tsbuildinfo
 
 # Runtime data (analysis artifacts, FAISS indexes, model cache)
