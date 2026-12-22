@@ -38,16 +38,17 @@ A cited chat answer, the library, and reading a file in the light theme.
 | Database | PostgreSQL 17 |
 | AI | Google Gemini behind a swappable provider layer; Sentence Transformers (`bge-small-en-v1.5`) and FAISS for search |
 | Code analysis | Python `ast`, Tree-sitter (JavaScript, TypeScript, Java), GitHub REST API |
-| Testing | Pytest, Vitest, React Testing Library |
+| Testing | Pytest, Vitest, React Testing Library, Playwright with axe |
 
 ## Project layout
 
 ```
-backend/     FastAPI app, Alembic migrations, pytest suite
-frontend/    React + Vite single-page app
+backend/     FastAPI app, Alembic migrations, pytest suite, demo data (devtools/)
+frontend/    React + Vite single-page app, end-to-end tests (e2e/)
 docker/      Container init scripts (Postgres)
 .github/     CI workflow
 docs/        Architecture and design notes
+scripts/     One command that runs every check
 ```
 
 ## Getting started
@@ -103,6 +104,18 @@ npm run dev
 
 Open http://localhost:5173. The Vite dev server forwards `/api` requests to the backend,
 so both run under one origin in the browser.
+
+### 4. Add demo data (optional)
+
+```bash
+cd backend
+python -m devtools.seed_demo
+```
+
+This creates a demo account with an analyzed sample project, a chat, practice questions and a
+finished mock interview, so every page has something to show. It needs no API keys: the AI
+answers in it are written by hand. The login is saved in `backend/data/demo-login.txt`. Run it
+again to start over; it only ever touches its own account.
 
 ## Analyzing GitHub repositories
 
@@ -254,16 +267,30 @@ graded answer counts as one request.
 ## Running tests
 
 ```bash
+python scripts/check.py          # everything below; add --quick to skip the browser tests
+```
+
+Or one part at a time:
+
+```bash
 # Backend (needs the database container running)
 cd backend
-pytest
+pytest -n 4                      # four processes, each with its own test database
 
 # Frontend
 cd frontend
 npm test
 npm run lint
 npm run build
+
+# End to end: a real browser, the real backend, a fake GitHub and a scripted AI model
+npx playwright install chromium  # once
+npm run test:e2e
 ```
+
+The end-to-end tests go from a new account to a graded interview, then open every page in both
+themes at phone and desktop size and check for sideways scrolling, browser errors and
+accessibility problems. `npx playwright show-report` shows a screenshot of each page.
 
 ## Deploying
 

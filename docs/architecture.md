@@ -135,9 +135,9 @@ every later request ─► cookie ─► get_current_user dependency ─► User
 | Same 401 message and a dummy hash check for unknown emails | Login responses and timing do not reveal which emails are registered. |
 | App refuses to start without a 32+ character `JWT_SECRET`, and rejects the development placeholder in production | A guessable signing key would let anyone forge logins. |
 | Email lowercased on write, unique constraint in the database | `Ada@x.com` and `ada@x.com` are one account, and concurrent sign-ups cannot create duplicates. |
-
 | `jti` claim and a deny-list table (`revoked_tokens`) | Tokens are stateless, so clearing the cookie alone would leave a copied token valid until it expires. Logout stores the token id; `get_current_user` rejects revoked ids. Only the id and expiry are stored, and rows past their expiry are deleted at startup. |
 | Failed logins counted per email (5) and per IP address (30) in a 15-minute window | Past the limit the API answers 429 with `Retry-After`, without checking the password. The counts are in memory (`app/core/rate_limit.py`), which fits the single-process design; several workers would each keep their own counts, and Redis would be the next step. A success clears the email count but not the IP count, so logging in to your own account cannot reset the guesses made against someone else's. |
+| Registrations counted per IP address (20 per hour), successful or not | Each account has its own AI allowance, so creating accounts in bulk would get around it. Registration also has to say when an email is taken, and the limit stops someone from checking a long list of emails that way. People behind one shared address share the 20. |
 | Rate limits can lock a real owner out for a while | The usual trade-off: an attacker can fail logins to someone's email to slow them down. The window is short and the limit applies per email, so other accounts are not affected. |
 | `X-Forwarded-For` is trusted only when `TRUST_PROXY_HEADERS=true` | Otherwise any client could pick its own address. The bundled nginx overwrites the header with the address it saw, and the last entry is used. |
 | Security headers on every API response (`app/core/security_headers.py`) | `nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a `default-src 'none'` content security policy, `Cache-Control: no-store` for private data, and HSTS in production. The web server (nginx) sets the equivalent headers, with a policy that allows the app's own scripts and styles, for the pages themselves. |
@@ -376,6 +376,20 @@ Answering (one background job per question):
 | Limits | Each question counts against the shared daily AI allowance (`ai_requests`), and running answers count towards the cap on simultaneous AI requests. One question at a time per conversation. |
 | Index lifecycle | `search_indexes` holds the status and progress (chunks embedded so far) for the page to poll. A failure leaves the analysis usable and the page offers a rebuild. Interrupted indexing and answers are marked failed on startup. A conversation belongs to one analysis, because its citations point at lines of that exact version. |
 
+## Testing
+
+| Layer | What it covers |
+|---|---|
+| `backend/tests` | Pytest against a real PostgreSQL. GitHub, the language model and the embedding model are fakes (`tests/fakes.py`). With `-n 4` each process gets its own database. |
+| `frontend/src/**/*.test.tsx` | Vitest renders the real route tree in jsdom with a stubbed API. jsdom has no layout, so these tests cannot see how a page looks. |
+| `frontend/e2e` | Playwright opens the production build in Chromium against the real backend. One test follows a new user to a graded interview. The others open every page in both themes at two sizes and check for sideways scrolling, browser errors and WCAG AA problems (axe). |
+
+`backend/devtools` is shared by the demo account and the end-to-end server. It calls the API
+like the web app does, with a fake GitHub that serves `devtools/sample_project` and a model that
+gives scripted answers. Those answers go through the normal citation checks, so a quote that is
+not in the sample project fails a test. The production image contains only `app/`, not this
+package. `npm run record-demo` replaces the recording on the home page and in the README.
+
 ## Milestones
 
 1. Foundation – project structure, FastAPI, Postgres, Alembic, React shell
@@ -395,4 +409,5 @@ Answering (one background job per question):
 the CPU-only PyTorch build; it applies migrations and then starts one uvicorn process) and the
 web server (nginx serving the built app, proxying `/api` and compressing text responses). Imported code and the embedding
 model are on named volumes. Only nginx is published. CI (`.github/workflows/ci.yml`) runs the
-backend and frontend checks and builds the web image. See [deployment.md](deployment.md).
+backend, frontend and end-to-end checks, then builds both images, starts this stack and
+requests a page and the health check through nginx. See [deployment.md](deployment.md).

@@ -43,7 +43,7 @@ be served over HTTPS (browsers also accept `http://localhost` for trying it out)
 Rate limiting uses the client address that nginx sees. Behind another proxy that is the
 proxy's address, so all visitors would share one per-IP allowance. Fix it by telling nginx to
 trust the proxy (`set_real_ip_from <proxy address>;` and `real_ip_header X-Forwarded-For;` in
-`frontend/nginx.conf`). The per-email limit works either way.
+`frontend/nginx.conf`). The per-email login limit works either way.
 
 ## Updating
 
@@ -65,7 +65,7 @@ database dump is what matters.
 
 ## Limits of this setup
 
-- One backend process: analysis jobs run in threads and login limits are counted in memory.
+- One backend process: analysis jobs run in threads and login and registration limits are counted in memory.
   Running several backend containers would need a job queue and a shared limiter store.
 - Uploaded ZIPs are limited to 50 MB (`MAX_UPLOAD_BYTES`; nginx allows 55 MB).
 - Repository text is sent to Gemini when AI features are used. Secrets found in files are
