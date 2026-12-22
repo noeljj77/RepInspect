@@ -18,6 +18,9 @@ os.environ["DATABASE_URL"] = os.environ.get(
     "TEST_DATABASE_URL",
     "postgresql+psycopg://repinspect:repinspect@localhost:5433/repinspect_test",
 )
+# With `pytest -n 4` each worker process gets its own database, so they cannot disturb each other.
+if worker := os.environ.get("PYTEST_XDIST_WORKER"):
+    os.environ["DATABASE_URL"] += f"_{worker}"
 
 import pytest  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -34,6 +37,7 @@ from app.services.ingestion import github_client, pipeline  # noqa: E402
 from app.services.ingestion.github_client import GitHubClient  # noqa: E402
 from app.services.rag import embeddings  # noqa: E402
 from app.worker.runner import get_job_runner  # noqa: E402
+from devtools.database import ensure_database  # noqa: E402
 from tests.fakes import FakeEmbedder, FakeGitHub, FakeLLM, InlineRunner  # noqa: E402
 
 ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
@@ -42,6 +46,7 @@ ALEMBIC_INI = Path(__file__).resolve().parent.parent / "alembic.ini"
 @pytest.fixture(scope="session", autouse=True)
 def migrated_database():
     """Build the schema from the real migrations, so they are tested on every run."""
+    ensure_database(get_settings().database_url)
     config = Config(str(ALEMBIC_INI))
     command.downgrade(config, "base")
     command.upgrade(config, "head")
