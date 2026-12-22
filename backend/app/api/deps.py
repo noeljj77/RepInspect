@@ -4,7 +4,7 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
-from app.core.rate_limit import LoginLimits
+from app.core.rate_limit import AuthLimits
 from app.core.security import decode_token
 from app.db.session import get_db
 from app.models import RepositoryAnalysis, SavedRepository, User
@@ -31,8 +31,8 @@ def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
     return user
 
 
-def get_login_limits(request: Request) -> LoginLimits:
-    return request.app.state.login_limits
+def get_auth_limits(request: Request) -> AuthLimits:
+    return request.app.state.auth_limits
 
 
 def get_owned_repository(

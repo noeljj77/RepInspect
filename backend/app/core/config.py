@@ -45,6 +45,11 @@ class Settings(BaseSettings):
     login_max_failures_per_email: int = Field(default=5, gt=0)
     login_max_failures_per_ip: int = Field(default=30, gt=0)
     login_window_seconds: int = Field(default=15 * 60, gt=0)
+    # Registrations are counted per IP address whether or not they succeed. This stops one
+    # visitor from creating accounts in bulk (each has its own AI allowance) or from trying
+    # a long list of emails to see which are taken.
+    register_max_attempts_per_ip: int = Field(default=20, gt=0)
+    register_window_seconds: int = Field(default=60 * 60, gt=0)
     # Behind a reverse proxy every request comes from the proxy's address. Set this only
     # when the proxy overwrites X-Forwarded-For (the bundled nginx config does).
     trust_proxy_headers: bool = False

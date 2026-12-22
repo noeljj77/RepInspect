@@ -9,7 +9,7 @@ from app import __version__
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
-from app.core.rate_limit import LoginLimits
+from app.core.rate_limit import AuthLimits
 from app.core.security_headers import SecurityHeadersMiddleware
 from app.db.session import SessionLocal
 from app.services import repositories, sessions
@@ -56,7 +56,7 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json" if settings.app_env != "production" else None,
     )
 
-    app.state.login_limits = LoginLimits(settings)
+    app.state.auth_limits = AuthLimits(settings)
 
     app.add_middleware(SecurityHeadersMiddleware, hsts=settings.cookie_secure)
     app.add_middleware(

@@ -241,8 +241,8 @@ def test_a_successful_login_clears_the_failures_for_that_email(client):
 
 def test_one_address_guessing_many_emails_is_blocked(client, monkeypatch):
     monkeypatch.setattr(get_settings(), "login_max_failures_per_ip", 3)
-    app_limits = client.app.state.login_limits
-    app_limits.by_ip.max_failures = 3
+    app_limits = client.app.state.auth_limits
+    app_limits.login_by_ip.max_attempts = 3
 
     for number in range(3):
         assert (
@@ -253,7 +253,7 @@ def test_one_address_guessing_many_emails_is_blocked(client, monkeypatch):
 
 
 def test_forwarded_address_is_used_only_when_the_proxy_is_trusted(client, monkeypatch):
-    client.app.state.login_limits.by_ip.max_failures = 1
+    client.app.state.auth_limits.login_by_ip.max_attempts = 1
     headers = {"X-Forwarded-For": "203.0.113.7"}
 
     client.post(
@@ -266,7 +266,7 @@ def test_forwarded_address_is_used_only_when_the_proxy_is_trusted(client, monkey
     )
     assert untrusted.status_code == 429  # both counted against the socket address
 
-    client.app.state.login_limits.by_ip.reset("testclient")
+    client.app.state.auth_limits.login_by_ip.reset("testclient")
     monkeypatch.setattr(get_settings(), "trust_proxy_headers", True)
     client.post(
         "/api/auth/login", json={"email": "a@example.com", "password": "x" * 10}, headers=headers
@@ -277,6 +277,37 @@ def test_forwarded_address_is_used_only_when_the_proxy_is_trusted(client, monkey
         headers={"X-Forwarded-For": "198.51.100.1"},
     )
     assert other.status_code == 401  # a different address, so not blocked
+
+
+def test_one_address_cannot_create_accounts_without_limit(client):
+    client.app.state.auth_limits.register_by_ip.max_attempts = 2
+    assert register(client, email="one@example.com").status_code == 201
+    assert register(client, email="one@example.com").status_code == 409  # counts as well
+
+    blocked = register(client, email="two@example.com")
+
+    assert blocked.status_code == 429
+    assert 0 < int(blocked.headers["retry-after"]) <= 3601
+    assert blocked.json()["detail"].startswith("Too many new accounts from this network.")
+    with SessionLocal() as db:
+        assert len(db.scalars(select(User)).all()) == 1
+
+
+def test_invalid_registrations_and_logins_do_not_use_up_the_allowance(client):
+    client.app.state.auth_limits.register_by_ip.max_attempts = 1
+
+    assert register(client, password="short").status_code == 422
+    assert register(client).status_code == 201
+    assert login(client).status_code == 200
+
+
+def test_the_wait_is_worded_for_people(client, monkeypatch):
+    limiter = client.app.state.auth_limits.register_by_ip
+    monkeypatch.setattr(limiter, "retry_after", lambda key: 60)
+    assert register(client).json()["detail"].endswith("Try again in 1 minute.")
+
+    monkeypatch.setattr(limiter, "retry_after", lambda key: 61)
+    assert register(client).json()["detail"].endswith("Try again in 2 minutes.")
 
 
 def test_every_endpoint_except_the_public_ones_requires_login(client):
