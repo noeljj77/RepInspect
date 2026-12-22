@@ -54,7 +54,12 @@ export default function AnnotatedCode() {
         <span className="font-mono text-[13px]">api/auth.py</span>
       </div>
 
-      <pre className="overflow-x-auto py-3 font-mono text-[13px] leading-6" aria-label="Example source file">
+      <pre
+        className="overflow-x-auto py-3 font-mono text-[13px] leading-6"
+        role="group"
+        aria-label="Example source file"
+        tabIndex={0} // it scrolls sideways on small screens, so the keyboard must reach it
+      >
         {lines.map((line) => (
           <div
             key={line.n}
@@ -63,7 +68,14 @@ export default function AnnotatedCode() {
               highlighted.has(line.n) ? 'border-mark bg-mark/[0.12]' : 'border-transparent',
             )}
           >
-            <span className="w-11 shrink-0 select-none pr-3 text-right text-faint">{line.n}</span>
+            <span
+              className={cn(
+                'w-11 shrink-0 select-none pr-3 text-right',
+                highlighted.has(line.n) ? 'text-muted' : 'text-faint',
+              )}
+            >
+              {line.n}
+            </span>
             <code>
               {line.parts.map(([text, tone], i) => (
                 <span key={i} className={toneClass[tone]}>

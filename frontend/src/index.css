@@ -51,7 +51,7 @@
   --color-mark-text: #85560a;
   --color-hint: #4a58c8;
 
-  --color-ok: #1b7f54;
+  --color-ok: #166b46;
   --color-danger: #bd2f2f;
 
   --shadow-pop: 0 14px 34px -14px rgb(18 24 38 / 0.28);
@@ -137,7 +137,7 @@
     --color-mark: #f2bd3e;
     --color-mark-text: #85560a;
     --color-hint: #4a58c8;
-    --color-ok: #1b7f54;
+    --color-ok: #166b46;
     --color-danger: #bd2f2f;
     color-scheme: light;
   }

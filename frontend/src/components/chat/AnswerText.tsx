@@ -119,7 +119,13 @@ export default function AnswerText({
       {toBlocks(text).map((block, index) => {
         if (block.kind === 'code') {
           return (
-            <pre key={index} className="overflow-x-auto rounded-md bg-canvas px-3 py-2 font-mono text-[13px] leading-6">
+            <pre
+              key={index}
+              tabIndex={0} // scrolls sideways, so the keyboard must reach it
+              role="group"
+              aria-label="Code"
+              className="overflow-x-auto rounded-md bg-canvas px-3 py-2 font-mono text-[13px] leading-6"
+            >
               {block.text}
             </pre>
           )

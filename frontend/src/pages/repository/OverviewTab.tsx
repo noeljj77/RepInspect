@@ -91,7 +91,12 @@ export default function OverviewTab() {
             README
           </h2>
           {analysis.readme_text ? (
-            <pre className="mt-3 max-h-96 overflow-auto rounded-md bg-canvas p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-ink/90">
+            <pre
+              tabIndex={0} // scrolls, so the keyboard must reach it
+              role="group"
+              aria-label="README"
+              className="mt-3 max-h-96 overflow-auto rounded-md bg-canvas p-4 font-mono text-[13px] leading-6 whitespace-pre-wrap text-ink/90"
+            >
               {analysis.readme_text}
             </pre>
           ) : (

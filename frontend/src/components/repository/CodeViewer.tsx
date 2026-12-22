@@ -30,7 +30,7 @@ const Line = memo(function Line({ number, text, highlighted }: { number: number;
         type="button"
         data-line={number}
         aria-label={`Highlight line ${number}`}
-        className="w-14 shrink-0 pr-3 text-right text-faint select-none hover:text-ink"
+        className={cn('w-14 shrink-0 pr-3 text-right select-none hover:text-ink', highlighted ? 'text-muted' : 'text-faint')}
       >
         {number}
       </button>
